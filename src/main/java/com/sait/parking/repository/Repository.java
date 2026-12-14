@@ -19,4 +19,6 @@ public interface Repository<T extends Identifiable> {
     void remove(int id) throws VehicleNotFoundException;
 
     List<T> findBy(Predicate<T> condition);
+
+    void clear();
 }
