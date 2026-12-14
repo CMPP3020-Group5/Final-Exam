@@ -2,47 +2,78 @@ package com.sait.parking.model;
 
 import com.sait.parking.utils.exception.InvalidSpotException;
 
-public class ParkingSpot implements Identifiable {
-    private int id;
-    private final String spotID;
-    private final String size;
-    private boolean available = true;
+import java.util.concurrent.atomic.AtomicReference;
 
-    public ParkingSpot(String spotID, String size) throws InvalidSpotException {
-        if (spotID == null || spotID.isBlank()) {
-            throw new InvalidSpotException("Spot ID is required.");
+public class ParkingSpot implements Identifiable {
+
+    private final Size size;
+    // null = free. Atomic so parallel scans read a consistent value
+    // and two threads can never occupy the same spot.
+    private final AtomicReference<Vehicle> occupant = new AtomicReference<>();
+
+    private ParkingSpot(Size size) {
+        this.size = size;
+    }
+
+    /**
+     * Validates the size and creates a free spot without an ID.
+     */
+    public static ParkingSpot of(String sizeText) throws InvalidSpotException {
+        try {
+            return new ParkingSpot(Size.parse(sizeText));
+        } catch (IllegalArgumentException e) {
+            throw new InvalidSpotException("invalid spot: " + e.getMessage());
         }
-        if (size == null || (!"compact".equalsIgnoreCase(size.trim())
-                && !"large".equalsIgnoreCase(size.trim()))) {
-            throw new InvalidSpotException("Spot size must be compact or large.");
-        }
-        this.spotID = spotID.trim();
-        this.size = size.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    public boolean isAvailable() {
+        return occupant.get() == null;
+    }
+
+    public boolean canFit(Vehicle vehicle) {
+        return vehicle.getSize().canFitIn(size);
+    }
+
+    /**
+     * Occupies the spot only if it is still free. Returns false if another thread got it first.
+     */
+    public boolean tryOccupy(Vehicle vehicle) {
+        return canFit(vehicle) && occupant.compareAndSet(null, vehicle);
+    }
+
+    /**
+     * Frees the spot and returns the vehicle that was parked (null if it was already free).
+     */
+    public Vehicle release() {
+        return occupant.getAndSet(null);
+    }
+
+    public Size getSize() {
+        return size;
+    }
+
+    public Vehicle getOccupant() {
+        return occupant.get();
+    }
+
+    @Override
+    public String toString() {
+        Vehicle v = occupant.get();
+        String state = (v == null) ? "free" : "occupied by " + v.getPlate();
+        return getStringId() + " [" + size.name().toLowerCase() + "] " + state;
+    }
+
+    public String getStringId() {
+        return "P" + getId();
     }
 
     @Override
     public int getId() {
-        return id;
+        return 0;
     }
 
     @Override
     public void setId(int id) {
-        this.id = id;
-    }
 
-    public String getSpotID() {
-        return spotID;
-    }
-
-    public String getSize() {
-        return size;
-    }
-
-    public boolean isAvailable() {
-        return available;
-    }
-
-    public void setAvailable(boolean available) {
-        this.available = available;
     }
 }
