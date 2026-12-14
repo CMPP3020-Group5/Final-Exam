@@ -35,7 +35,7 @@ public class Application {
                 parkingService.addSpot("LARGE");
                 parkingService.addSpot("LARGE");
 
-                showState(parkingService);
+                showParkingSpotState(parkingService);
             });
 
             //Park a vehicle
@@ -47,7 +47,7 @@ public class Application {
                 if (result.isPresent()) {
                     FormData data = result.get();
                     parkingService.park(data.getString("plate"), data.getString("size"));
-                    showState(parkingService);
+                    showParkingSpotState(parkingService);
                 } else {
                     Output.info("cancelled.");
                 }
@@ -55,19 +55,40 @@ public class Application {
 
             //Release a vehicle
             menu.add("Release a vehicle", () -> {
+                Form form = new Form(inputHelper);
+                form.text("plate", "Plate");
+                Optional<FormData> result = form.run();
+                if (result.isPresent()) {
+                    FormData data = result.get();
+                    parkingService.release(data.getString("plate"));
+                    showParkingSpotState(parkingService);
+                } else {
+                    Output.info("cancelled.");
+                }
             });
 
             //Add a parking spot
             menu.add("Add a parking spot", () -> {
+                Form form = new Form(inputHelper);
+                form.text("size", "Size (Compact or Large)");
+                Optional<FormData> result = form.run();
+                if (result.isPresent()) {
+                    FormData data = result.get();
+                    parkingService.addSpot(data.getString("size"));
+                    showParkingSpotState(parkingService);
+                } else {
+                    Output.info("cancelled.");
+                }
             });
 
             //Show status
             menu.add("Show status", () -> {
+                showState(parkingService);
             });
 
-            //Check available spots
-            menu.add("Check available spots", () -> {
-            });
+//            //Check available spots
+//            menu.add("Check available spots", () -> {
+//            });
 
             menu.run();
         } catch (InputEndedException e) {
@@ -82,5 +103,16 @@ public class Application {
         for (ParkingSpot spot : service.getAllSpots()) {
             Output.info(spot.toString());
         }
+        for (Vehicle vehicle : service.getWaitingQueue()) {
+            Output.info("Waiting Queue: " + vehicle.toString());
+        }
+        Output.info("Overflow count: " + service.getOverflowCount());
     }
+
+    private static void showParkingSpotState(ParkingService service) {
+        for (ParkingSpot spot : service.getAllSpots()) {
+            Output.info(spot.toString());
+        }
+    }
+
 }
