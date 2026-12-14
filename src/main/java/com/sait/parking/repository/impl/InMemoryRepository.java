@@ -65,6 +65,12 @@ public class InMemoryRepository<T extends Identifiable> implements Repository<T>
         return findAll().stream().filter(condition).toList();
     }
 
+    @Override
+    public void clear() {
+        nextId.set(0);
+        store.clear();
+    }
+
     private void throwNotFoundException(int id) throws VehicleNotFoundException {
         throw new VehicleNotFoundException(type.getSimpleName() + " with id " + id + " not found");
     }
