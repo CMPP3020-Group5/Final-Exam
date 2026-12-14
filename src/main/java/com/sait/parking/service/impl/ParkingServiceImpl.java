@@ -27,11 +27,6 @@ public class ParkingServiceImpl implements ParkingService {
     private final Queue<Vehicle> waitingQueue = new ArrayDeque<>();
     private int overflowCount = 0;
 
-//    public ParkingServiceImpl(SpotRepository spotRepository, AvailabilityChecker checker, int maxQueueSize) {
-//        this.spotRepository = spotRepository;
-//        this.checker = checker;
-//        this.maxQueueSize = maxQueueSize;
-//    }
 
     @Override
     public synchronized void reset() {
@@ -104,35 +99,6 @@ public class ParkingServiceImpl implements ParkingService {
         return checker.findAvailable(parkingSpotRepository.findAll(), size);
     }
 
-
-//    @Override
-//    public ScanBenchmark benchmark(int spotCount, Size size) {
-//        List<ParkingSpot> spots = generateSpots(spotCount);
-//        Vehicle probe = probeVehicle(size);
-//
-//        // Warm up once so JIT compilation does not distort the timing.
-//        checker.findBestSpotSequential(spots, probe);
-//        checker.findBestSpot(spots, probe);
-//
-//        // Each round = one park() lookup over the whole lot.
-//        String sequentialBest = null;
-//        long start = System.nanoTime();
-//        for (int i = 0; i < BENCHMARK_ROUNDS; i++) {
-//            sequentialBest = checker.findBestSpotSequential(spots, probe).map(ParkingSpot::getId).orElse(null);
-//        }
-//        long sequentialMs = (System.nanoTime() - start) / 1_000_000;
-//
-//        String parallelBest = null;
-//        start = System.nanoTime();
-//        for (int i = 0; i < BENCHMARK_ROUNDS; i++) {
-//            parallelBest = checker.findBestSpot(spots, probe).map(ParkingSpot::getId).orElse(null);
-//        }
-//        long parallelMs = (System.nanoTime() - start) / 1_000_000;
-//
-//        return new ScanBenchmark(spotCount, BENCHMARK_ROUNDS, sequentialMs, parallelMs,
-//                sequentialBest, parallelBest);
-//    }
-
     @Override
     public synchronized List<ParkingSpot> getAllSpots() {
         return parkingSpotRepository.findAll();
@@ -149,16 +115,6 @@ public class ParkingServiceImpl implements ParkingService {
         return overflowCount;
     }
 
-    @Override
-    public synchronized boolean hasSpots() {
-        return !parkingSpotRepository.findAll().isEmpty();
-    }
-
-//    @Override
-//    public void shutdown() {
-//        checker.shutdown();
-//    }
-//
     // ---------- private helpers ----------
 
     /**
@@ -180,10 +136,10 @@ public class ParkingServiceImpl implements ParkingService {
         throw new ParkingFullException("could not lock a spot after " + MAX_ASSIGN_ATTEMPTS + " attempts");
     }
 
-    //
-//    /**
-//     * Gives a free spot to the earliest-arrived queued vehicle that fits it.
-//     */
+
+    /**
+     * Gives a free spot to the earliest-arrived queued vehicle that fits it.
+     */
     private void serveQueue(ParkingSpot spot) {
         if (!spot.isAvailable()) {
             return;
@@ -211,35 +167,5 @@ public class ParkingServiceImpl implements ParkingService {
             }
         }
         return false;
-    }
-
-    private static Vehicle probeVehicle(Size size) {
-        try {
-            return Vehicle.of("PROBE1", size.name());
-        } catch (InvalidVehicleException e) {
-            throw new IllegalStateException("probe vehicle is invalid", e);  // cannot happen: data is hard-coded
-        }
-    }
-
-    /**
-     * Random spots for the benchmark, about half of them occupied. Not stored in the repository.
-     */
-    private static List<ParkingSpot> generateSpots(int count) {
-        Random random = new Random(42);   // fixed seed: same data every run
-        List<ParkingSpot> spots = new ArrayList<>(count);
-        try {
-            Vehicle dummy = Vehicle.of("BENCH1", "compact");
-            for (int i = 1; i <= count; i++) {
-                ParkingSpot spot = ParkingSpot.of(random.nextBoolean() ? "compact" : "large");
-                parkingSpotRepository.add(spot);
-                if (random.nextBoolean()) {
-                    spot.tryOccupy(dummy);
-                }
-                spots.add(spot);
-            }
-        } catch (InvalidSpotException | InvalidVehicleException e) {
-            throw new IllegalStateException("benchmark data is invalid", e);  // cannot happen: data is hard-coded
-        }
-        return spots;
     }
 }

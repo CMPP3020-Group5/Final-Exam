@@ -63,13 +63,6 @@ public class AvailabilityChecker implements AutoCloseable {
     }
 
     /**
-     * Single-thread version of findBestSpot, used only for the benchmark comparison.
-     */
-    public Optional<ParkingSpot> findBestSpotSequential(List<ParkingSpot> spots, Vehicle vehicle) {
-        return bestInChunk(spots, vehicle.getSize());
-    }
-
-    /**
      * Used by menu 6: every free spot that fits this size, sorted by best fit.
      */
     public List<ParkingSpot> findAvailable(List<ParkingSpot> spots, Size size) {

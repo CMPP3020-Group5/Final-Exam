@@ -47,12 +47,6 @@ public interface ParkingService {
      */
     List<ParkingSpot> findAvailableSpots(Size size);
 
-//    /**
-//     * Menu 6 (y): times a sequential and a parallel scan over generated spots.
-//     */
-//    ScanBenchmark benchmark(int spotCount, Size size);
-//
-
     /**
      * Menu 5.
      */
@@ -68,20 +62,4 @@ public interface ParkingService {
      * Menu 5.
      */
     int getOverflowCount();
-
-    /**
-     * Menu 2: lets Main warn when no spots have been loaded yet.
-     */
-    boolean hasSpots();
-
-
-    /**
-     * Result of the benchmark; both scans must find the same number of spots.
-     */
-    record ScanBenchmark(int spotCount, long sequentialMs, long parallelMs,
-                         int sequentialFound, int parallelFound) {
-        public boolean resultsMatch() {
-            return sequentialFound == parallelFound;
-        }
-    }
 }
