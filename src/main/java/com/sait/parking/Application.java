@@ -6,7 +6,6 @@ import com.sait.parking.repository.Repository;
 import com.sait.parking.repository.impl.InMemoryRepository;
 import com.sait.parking.service.ParkingService;
 import com.sait.parking.service.impl.ParkingServiceImpl;
-import com.sait.parking.task.ParallelExecutor;
 import com.sait.parking.utils.*;
 import com.sait.parking.utils.exception.InputEndedException;
 
@@ -18,12 +17,13 @@ public class Application {
     }
 
     private static void runMenu() {
-        try (ParallelExecutor executor = new ParallelExecutor(4)) {
+        final ParkingService parkingService = new ParkingServiceImpl();
+        try {
             InputHelper inputHelper = new InputHelper(System.in);
             Repository<Vehicle> repository = new InMemoryRepository<>(Vehicle.class);
             Menu menu = new Menu("===== Smart Parking System =====", inputHelper);
 
-            final ParkingService parkingService = new ParkingServiceImpl();
+            ;
 
             // Load Sample Data
             menu.add("Load sample data", () -> {
@@ -93,6 +93,7 @@ public class Application {
             System.out.println();
             System.out.println(e.getMessage());
         } finally {
+            parkingService.shutdown();
             Output.info("Goodbye.");
         }
     }

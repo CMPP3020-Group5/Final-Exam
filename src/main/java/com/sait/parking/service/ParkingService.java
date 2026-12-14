@@ -62,4 +62,9 @@ public interface ParkingService {
      * Menu 5.
      */
     int getOverflowCount();
+
+    /**
+     * Close Executor Pool
+     */
+    public void shutdown();
 }

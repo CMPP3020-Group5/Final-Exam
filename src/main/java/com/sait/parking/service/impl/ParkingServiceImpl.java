@@ -115,6 +115,11 @@ public class ParkingServiceImpl implements ParkingService {
         return overflowCount;
     }
 
+    @Override
+    public void shutdown() {
+        checker.close();
+    }
+
     // ---------- private helpers ----------
 
     /**
