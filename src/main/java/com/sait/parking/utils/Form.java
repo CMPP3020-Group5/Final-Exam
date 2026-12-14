@@ -54,7 +54,7 @@ public class Form {
         for (FieldDef field : fields) {
             Output.info(field.label + ": " + values.get(field.key));
         }
-        boolean save = input.readYesNo("Save");
+        boolean save = input.readYesNo("Save (Y or N)");
         return save ? Optional.of(new FormData(values)) : Optional.empty();
     }
 

@@ -5,6 +5,7 @@ import com.sait.parking.utils.exception.InvalidVehicleException;
 public class Vehicle implements Identifiable {
     private static final String PLATE_PATTERN = "^[A-Z0-9]{2,8}$";
 
+    private int id;
     private final String plate;
     private final Size size;
 
@@ -15,12 +16,12 @@ public class Vehicle implements Identifiable {
 
     @Override
     public int getId() {
-        return 0;
+        return id;
     }
 
     @Override
     public void setId(int id) {
-
+        this.id = id;
     }
 
     public String getPlate() {

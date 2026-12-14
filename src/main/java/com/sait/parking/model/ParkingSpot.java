@@ -6,6 +6,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class ParkingSpot implements Identifiable {
 
+    private int id;
+
     private final Size size;
     // null = free. Atomic so parallel scans read a consistent value
     // and two threads can never occupy the same spot.
@@ -69,11 +71,11 @@ public class ParkingSpot implements Identifiable {
 
     @Override
     public int getId() {
-        return 0;
+        return id;
     }
 
     @Override
     public void setId(int id) {
-
+        this.id = id;
     }
 }
