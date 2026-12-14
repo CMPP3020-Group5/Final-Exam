@@ -32,8 +32,6 @@ public class Application {
                 parkingService.addSpot("COMPACT");
                 parkingService.addSpot("COMPACT");
                 parkingService.addSpot("LARGE");
-                parkingService.addSpot("LARGE");
-                parkingService.addSpot("LARGE");
 
                 showParkingSpotState(parkingService);
             });
